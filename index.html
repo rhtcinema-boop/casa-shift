@@ -2295,7 +2295,7 @@ function periodList() {
   const m = new Map(); for (const sh of storeSheets()) { if (isPractice(sh.id)) continue; const p = m.get(sh.period) || { period: sh.period, start: sh.start, end: isoLocal(dateOf(sh, sh.days - 1)), sheet: sh }; p[sh.phase] = sh; m.set(sh.period, p); }
   return [...m.values()].sort((x, y) => x.start.localeCompare(y.start));
 }
-function nextPeriodAfter(start) { const d = new Date(start + 'T00:00:00'); const y = d.getFullYear(), mo = d.getMonth() + 1, half = d.getDate() === 1 ? 'a' : 'b'; return half === 'a' ? { y, m: mo, half: 'b' } : { y: mo === 12 ? y + 1 : y, m: mo === 12 ? 1 : mo + 1, half: 'a' }; }
+function nextPeriodAfter(start) { const d = new Date(start + 'T00:00:00'); const y = d.getFullYear(), mo = d.getMonth() + 1, half = d.getDate() <= 15 ? 'a' : 'b'; /* 2026-12-04: 前半が1日以外から始まる期間（1/4〜など）もあるので、日付で前半・後半を見る */ return half === 'a' ? { y, m: mo, half: 'b' } : { y: mo === 12 ? y + 1 : y, m: mo === 12 ? 1 : mo + 1, half: 'a' }; }
 function tabWindow() { const t = new Date(); const from = new Date(t); from.setMonth(from.getMonth() - 2); const cutoff = isoLocal(from); const cur0 = periodId(t.getFullYear(), t.getMonth() + 1, t.getDate() <= 15 ? 'a' : 'b'); const nx = nextPeriodAfter(t.getDate() <= 15 ? isoLocal(new Date(t.getFullYear(), t.getMonth(), 1)) : isoLocal(new Date(t.getFullYear(), t.getMonth(), 16))); return { cutoff, last: periodId(nx.y, nx.m, nx.half), cur0 }; }
 function openPeriod(p, phase) { const sh = (phase && p[phase]) || p.fixed || p.draft || p.wish; if (sh) switchSheet(sh.id); } // タブを開いたら確定
 function renderTabs() {
