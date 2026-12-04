@@ -2,7 +2,7 @@
    サーバー（script.google.com）への問い合わせには手を出さない。2026-11-07 */
 const C = 'casa-shift-v3';
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== C) await caches.delete(k); await self.clients.claim(); })()));
+self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== C && /^casa-shift-v\d+$/.test(k)) await caches.delete(k); /* 同じ住所のほかのアプリの控えは消さない（2026-12-05） */ await self.clients.claim(); })()));
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return; const u = new URL(r.url); if (u.origin !== location.origin) return;
   const key = u.origin + u.pathname; /* ?k= などは無視して同じページとして控える */
