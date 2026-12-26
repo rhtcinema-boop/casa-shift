@@ -13,7 +13,8 @@
   function post(api, args) { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ api: api, args: args }), redirect: 'follow' }).then(function (r) { return r.text(); }); }
   var q = new URLSearchParams(location.search);
   if (window.CASA_STATIC) { /* スタッフ用: 端末キーがあれば復帰（ホームの中身つき）を先に */
-    var k = q.get('k') || ''; try { k = k || localStorage.getItem('casa-dev') || ''; } catch (e) {}
+    var st = (location.pathname.match(/\/casa-shift\/(ueno|sapporo|shibuya)\//) || [])[1]; /* 控えは店ごと・端末の控えが先（portal.html の LS・devKeys と同じ順）2026-12-26 */
+    var k = ''; try { k = (st && localStorage.getItem('casa@' + st + '-dev')) || (st && localStorage.getItem('casa@' + st + '-moved') ? '' : localStorage.getItem('casa-dev')) || ''; } catch (e) {} k = k || q.get('k') || '';
     if (/^[0-9a-f]{40}$/.test(k)) W['portal_resume:' + k] = post('portal_resume', [k]); else W['portal_init:'] = post('portal_init', []);
   } else { /* 管理画面: 端末の控えがあれば差分、無ければ全部 */
     var rev = 0; try { var sn = JSON.parse(localStorage.getItem('casa-admin-snap:' + API) || 'null'); if (sn && sn.rev > 0 && Date.now() - sn.at < 3 * 864e5) rev = sn.rev; } catch (e) {}
@@ -1754,6 +1755,14 @@ body.ph-wish .wrap{box-shadow:0 0 0 3px #f2a33a!important}
 body.ph-wish .grid thead th{background:#fff4e0!important}
 body.ph-wish #phase button.on{background:#f2a33a!important;color:#fff!important}
 @media (max-width:600px){.wishband{margin:0 8px 6px;padding:6px 10px;font-size:11.5px}.wishband span{display:none}.wishband b{flex:1}}
+/* mitame1226: 総点検 2026-12-26 の崩れ直し（見た目だけ。動きは変えない） */
+.dv-sheet{grid-template-columns:minmax(0,1fr)}.dv-sheet>*,.dv-sheet>*>*{min-width:0}.es-wholab{min-width:0}.es-wholab .es-who{min-width:0;width:100%;max-width:100%}
+.cellerr{z-index:75}
+.undobar{height:auto;min-height:48px}.undobar button{white-space:nowrap;flex:none}.undobar>span{min-width:0;padding:6px 0;line-height:1.35}
+body:has(.drawer.open) #fabToday{display:none!important}
+.msum th:first-child,.msum td:first-child{white-space:nowrap}
+@media (max-width:480px){.dv-ticks span.odd{color:transparent}.dv-ticks span{font-size:10px!important;letter-spacing:0}}
+@media (max-width:600px){.wishband b{white-space:normal;min-width:0}}
 .pour{margin-left:10px;height:32px;padding:0 14px;border:0;border-radius:16px;background:#188038;color:#fff;font:600 13px var(--font);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.15)}.pour:hover{background:#137333}
 @media (max-width:600px){.top .pour{grid-area:phase;justify-self:end;margin:0;height:32px;padding:0 12px;font-size:12.5px}.top .kpis{justify-self:start;min-width:0;overflow:hidden}.top .tools .tbtn{width:40px!important}}
 .pb7{display:flex;flex-direction:column;gap:12px;max-width:368px}.pb7 .pbst{font-size:13px}.pb7 .pbst.on b{color:#188038}.pb7 .pbst.plan b{color:#B7791F}
@@ -1764,7 +1773,7 @@ body.ph-wish #phase button.on{background:#f2a33a!important;color:#fff!important}
 .dl9 #dlSave{height:36px;min-width:72px;border-radius:9px}.dl9 #dlSave:disabled{background:#F2F3F5;color:#98A2B3;border-color:transparent}.dl9 .dlst{font-size:12px;font-weight:500;color:#344054;margin-top:-2px}.dl9 .dlst.warn{color:#B7791F}.dl9 .dlst.on{color:#27864B}.dl9 .dlst.past{color:#667085}.dl9 .dlst.bad{color:#C93632}
 .dl9 .dlh{font-size:13px;font-weight:700}.dl9 .dlh.ng{color:#C93632;background:#FFF5F2;align-self:flex-start;padding:4px 10px;border-radius:999px}.dl9 .dlh.ok{color:#27864B;cursor:pointer}.dl9 .sublist{max-height:280px}.dl9 .sublist .sr{min-height:40px;align-items:center;border-bottom:1px solid #F0F1F3}.dl9 .sublist .sr b{font-size:13px;font-weight:600;color:#1D2939}.dl9 .sublist .sr:hover{background:#FFF8F5}.dl9 .sublist .sr.ng span{color:#C93632;font-size:12px;font-weight:600}.dl9 .sublist .sr.ok span{color:#27864B;font-size:11px;font-weight:500}.dl9 .dlnone{font-size:13px;color:#27864B;padding:6px 0}
 .dl9 .dlpush{display:flex;align-items:center;gap:10px;margin:12px 0 4px;flex-wrap:wrap}.dl9 .dlpush[hidden]{display:none}.dl9 .dlfoot{position:sticky;bottom:-18px;margin:0 -18px -18px;padding:14px 18px;background:var(--paper,#fff);border-top:1px solid #E5E7EB;display:flex;justify-content:flex-end;align-items:center;gap:10px;border-radius:0 0 16px 16px}.dl9 .dlfh{font-size:12px;color:#667085;margin-right:auto;white-space:nowrap}@media (max-width:600px){.dl9 .dlfh{display:none}}.dl9 .dlfoot .btn{height:36px;border-radius:9px}
-@media (min-width:601px) and (max-width:760px){ /* 1段に入らない幅は道具を2段目へ（はみ出し防止） */
+@media (min-width:601px) and (max-width:860px){ /* 1段に入らない幅は道具を2段目へ（はみ出し防止）。iPad 縦 768〜840 も含める（2026-12-26） */
   .top{flex-wrap:wrap!important;row-gap:6px!important}.top .where{order:0!important;width:auto!important;flex:1 1 auto!important}.top .tools{order:0!important;width:auto!important;margin-left:auto}.top #sheetname{max-width:110px}}
 /* 希望・作成中・確定 */
 #btnConfirm{border-color:#0071e3;color:#fff;background:#0071e3}#btnConfirm.same{background:#fff;color:#667085;border-color:#c9ced6}
@@ -1774,7 +1783,7 @@ body.ph-wish #phase button.on{background:#f2a33a!important;color:#fff!important}
 body.dark .grid th.dc.dc2 .d1{color:#e5e7eb}
 .chlist .chn{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:10px;background:#EEF2F6;color:#475467;font-size:11px;font-weight:700;margin-right:8px;vertical-align:middle}.chlist .chn.ok{background:#E6F4EA;color:#188038}.chlist .mitem2{display:flex;align-items:center;flex-wrap:wrap}.chlist .mitem2 small{width:100%;padding-left:28px}
 /* ===== 日付メモを見出しに表示 ===== */
-.grid th.day .mm{display:block;margin:2px 2px 0;padding:0 5px;height:17px;line-height:17px;font-size:10.5px;font-weight:600;color:#5c4400;background:#fff1b8;border-radius:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;cursor:pointer;letter-spacing:0;box-shadow:inset 0 0 0 1px rgba(92,68,0,.12)}
+.grid th.day .mm{display:block;width:0;min-width:calc(100% - 4px);box-sizing:border-box;margin:2px 2px 0;padding:0 5px;height:17px;line-height:17px;font-size:10.5px;font-weight:600;color:#5c4400;background:#fff1b8;border-radius:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;cursor:pointer;letter-spacing:0;box-shadow:inset 0 0 0 1px rgba(92,68,0,.12)}
 .grid th.day .mm:hover{background:#ffe58f}
 .grid.hm thead tr:first-child th{height:57px}
 .grid.hm thead tr:first-child th.day{vertical-align:top;padding-top:7px}
@@ -2009,7 +2018,7 @@ const store = {
     if (this._unsubSI) { try { this._unsubSI(); } catch {} } this._unsubSI = dbApi.doc('syncinfo/' + storeId).onSnapshot(s => { const was = (syncInfo?.newAccounts || []).join(); syncInfo = s.exists ? dataOf(s) : null; const n = (syncInfo?.newAccounts || []).filter(nm => !(config?.staff || []).some(st => st.name === nm)); if (n.length && n.join() !== was) toast('スタッフ用ページで新しく登録した人がいます（管理 › スタッフ）: ' + n.join('、')); if ($('#drStaff')?.classList.contains('open')) renderStaff(); }, e => console.error(e));
     unsubCfg = dbApi.doc('config/' + storeId).onSnapshot(s => { if (!s.exists && s.metadata?.fromCache) return; /* wait for the server before treating the store as empty */ config = s.exists ? dataOf(s) : (storeId === 'ueno' && this.legacyMain ? JSON.parse(JSON.stringify(this.legacyMain)) : null); cfgBase[storeId] = config ? JSON.parse(JSON.stringify(config)) : null; synced(s); this.onChange(); }, e => console.error(e));
   },
-  switchStore(id) { try { autoFixRun(); } catch (e) {}
+  switchStore(id) { try { closeEdit1226(); } catch (e) {} try { autoFixRun(); } catch (e) {}
     storeId = id; try { localStorage.setItem(LS_KEY + '-store', id); } catch {}
     cur = null; expanded = new Set(); config = null;
     if (localMode) { config = this._local().configs[id] || null; this.onChange(); return; }
@@ -2142,13 +2151,14 @@ function parseTime(str) {
   if (!s) return null;
   let m = s.match(/^(\d{1,2}):(\d{2})$/); if (m) { let h = +m[1] + (+m[2] >= 30 ? .5 : 0); if (h < OPEN) h += 24; return h; }
   m = s.match(/^(\d{2})(\d{2})$/); if (m) { let h = +m[1] + (+m[2] >= 30 ? .5 : 0); if (h < OPEN) h += 24; return h; }
+  if (!/^\d+(\.\d+)?$/.test(s)) return NaN; /* 「12abc」「1e1」「17時半」を数として読まない */
   const n = parseFloat(s); if (isNaN(n)) return NaN;
   return Math.round(n * 2) / 2;
 }
 const wishOffAt = (sh, k) => { if (!sh || sh.phase !== 'draft') return false; const w = wishSheetOf(sh); return !!(w && w.cells[k] && w.cells[k].off); }; /* 希望で休（黒）の日は確定に入れられない */
 function parseEntry(text, field, grid) {
   if (grid && sheets[cur]?.phase === 'wish' && /^(0|休|休み|×|x|off)$/i.test(String(text).trim())) return { v: { s: null, e: null, off: true } }; /* 希望のマスに 0 → 休（黒） */
-  const t = String(text).trim().replace(/[〜～–—ー]/g, '-');
+  const t = String(text).trim().replace(/[〜～–—ー－−‐‑‒~]/g, '-');
   if (!t || /^(休|休み|×|x|off|-)$/i.test(t)) return { v: { s: null, e: null } };
   const parts = t.split(/\s*-\s*|\s*,\s*|\s+/).filter(Boolean);
   if (parts.length === 2) { const s = parseTime(parts[0]), e = parseTime(parts[1]); if (isNaN(s) || isNaN(e)) return { err: '数値で入力（例 17.5-30.5）' }; return { v: { s, e } }; }
@@ -2334,7 +2344,8 @@ function openPlus(anchor, all) {
 }
 // Like the sheet's own tabs: switching is instant and each sheet keeps its own scroll position and open Gantt days.
 const sheetPos = {};
-function switchSheet(id) { rangeEnd = null; const fh = document.getElementById('fillh'); if (fh) fh.remove();
+function closeEdit1226() { if (!editing) return; try { finishEdit(true); } catch (e) {} if (editing) { editing = null; clearCellErr(); } } /* 打ちかけは、切り替える前に元の表へ入れる（読めない値は捨てる）。2026-12-26 */
+function switchSheet(id) { if (cur !== id) closeEdit1226(); rangeEnd = null; const fh = document.getElementById('fillh'); if (fh) fh.remove();
   if (cur && cur !== id && view === 'grid') sheetPos[cur] = { l: wrap.scrollLeft, t: wrap.scrollTop, ex: [...expanded] };
   const p = sheetPos[id]; cur = id; expanded = new Set(p ? p.ex : []); store.subscribeHistory(id); if (view === 'targets') showView('grid'); if (view === 'form') { const sh = sheets[id]; if (sh.phase === 'wish') formState.sheet = id; }
   wrap.scrollLeft = 0; wrap.scrollTop = 0; render(); if (p) { wrap.scrollLeft = p.l; wrap.scrollTop = p.t; }
@@ -2506,7 +2517,7 @@ function bindGrid(sh) {
   wrap.onmouseleave = () => { setCol(null); hideTip(); };
   { const tt = wrap.querySelector('th.c-tot'); if (tt) wrap.style.setProperty('--frzw', frozenW() + 'px'); } /* 固定列の幅（sticky の offsetLeft はスクロール分ずれるので矩形で測る） */
   { const prev = wrap._tots || {}, now = {}; const sameSheet = wrap._totSheet === sh.id; wrap.querySelectorAll('tbody tr[data-sid]').forEach(tr => { const td = tr.querySelector('td.c-tot'); if (!td) return; now[tr.dataset.sid] = td.textContent; if (sameSheet && prev[tr.dataset.sid] != null && prev[tr.dataset.sid] !== td.textContent && !calm()) td.classList.add('bump'); }); wrap._tots = now; wrap._totSheet = sh.id; }
-  wrap.addEventListener('mouseover', e => { const td = e.target.closest && e.target.closest('td[data-tip]'); if (td) showTip(td); else hideTip(); });
+  if (!wrap._tip) { wrap._tip = 1; wrap.addEventListener('mouseover', e => { const td = e.target.closest && e.target.closest('td[data-tip]'); if (td) showTip(td); else hideTip(); }); }
   if (!wrap._sh) { wrap._sh = 1; wrap.addEventListener('scroll', () => { wrap.classList.toggle('sx', wrap.scrollLeft > 2); wrap.classList.toggle('sy', wrap.scrollTop > 2); }, { passive: true }); }
   wrap.querySelectorAll('th.day').forEach(th => th.onclick = e => { if (e.target.closest('.memo,.mm')) return; const d = +th.dataset.day; if (isPhone()) { openDayView(d, th); return; }
     if (expanded.has(d)) { const els = wrap.querySelectorAll(`[data-gd="${d}"]`); if (calm() || !els.length) { expanded.delete(d); render(); return; } els.forEach(el => el.classList.add('closing')); setTimeout(() => { expanded.delete(d); render(); }, 200); }
@@ -2638,7 +2649,7 @@ function rangeCells() { const sh = sheets[cur]; const box = rangeBox(); const ou
 async function copyRange(cut) { const cells = rangeCells(); if (!cells.length) return; const txt = cells.map(row => row.map(x => x.c ? (x.c.off ? '休' : cellTxt(x.c)) : '').join('\t')).join('\n');
   try { await navigator.clipboard.writeText(txt); } catch (e) { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) {} ta.remove(); }
   const n = cells.flat().filter(x => x.c).length; if (cut && canW() && sheets[cur]?.phase !== 'fixed') { clearRangeCells(true); toast(`${n}コマ切り取り（Ctrl+V で貼り付け）`); } else toast(`${n}コマコピー（Ctrl+V で貼り付け）`); }
-function clearRangeCells(quiet) { const sh = sheets[cur]; const cells = rangeCells().flat().filter(x => x.c); if (!cells.length) return; const patch = {}, hist = []; cells.forEach(x => { patch[x.k] = null; hist.push({ t: Date.now(), who: myId, k: x.k, from: x.c, to: null }); }); store.patchCells(cur, patch); store.appendHistory(cur, hist); if (!quiet) toast(`${cells.length}コマ消しました`); }
+function clearRangeCells(quiet) { const sh = sheets[cur]; const cells = rangeCells().flat().filter(x => x.c); if (!cells.length) return; const patch = {}, hist = []; if (blocked1226(cur)) { store.patchCells(cur, {}); return; } cells.forEach(x => { patch[x.k] = null; hist.push({ t: Date.now(), who: myId, k: x.k, from: x.c, to: null }); }); store.patchCells(cur, patch); store.appendHistory(cur, hist); if (!quiet) toast(`${cells.length}コマ消しました`); }
 function fillDown(e) { e.preventDefault(); e.stopPropagation(); if (!sel || !canW() || editing) return; const sh = sheets[cur]; const src = rangeCells(); const box = rangeBox() || (() => { const rows = rowsOf(); const [s0, d0] = sel.k.split('|'); const r = rows.indexOf(s0); return { rows, r0: r, r1: r, d0: +d0, d1: +d0 }; })();
   let tgt = null; const paint = () => { wrap.querySelectorAll('td.fsel').forEach(x => x.classList.remove('fsel')); if (!tgt) return; for (let r = tgt.r0; r <= tgt.r1; r++) for (let d = tgt.d0; d <= tgt.d1; d++) { const k = box.rows[r] + '|' + d; [tdAt(k, 's'), tdAt(k, 'e')].forEach(t => t && t.classList.add('fsel')); } };
   const mv = ev => { const el = document.elementFromPoint(ev.clientX, ev.clientY); const t = el && el.closest && el.closest('td[data-k]'); if (!t || !wrap.contains(t)) return; const [sid, d] = t.dataset.k.split('|'); const r = box.rows.indexOf(sid); if (r < 0) return; const dd = +d;
@@ -2647,7 +2658,7 @@ function fillDown(e) { e.preventDefault(); e.stopPropagation(); if (!sel || !can
   const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', cancel); wrap.querySelectorAll('td.fsel').forEach(x => x.classList.remove('fsel')); if (!tgt) return;
     const patch = {}, hist = []; const H = src.length, W = src[0].length;
     for (let r = tgt.r0; r <= tgt.r1; r++) for (let d = tgt.d0; d <= tgt.d1; d++) { if (r >= box.r0 && r <= box.r1 && d >= box.d0 && d <= box.d1) continue; const sc = src[(r - box.r0 + H * 1000) % H][(d - box.d0 + W * 1000) % W].c; const k = box.rows[r] + '|' + d; const old = sh.cells[k] || null; const v = sc ? (sc.off ? { s: null, e: null, off: true } : { s: sc.s, e: sc.e, ld: false, cl: null, off: null }) : null; /* 時間だけ写す（責任者・締めの印は写さない） */ if (!sameCell(old, v)) { patch[k] = v; hist.push({ t: Date.now(), who: myId, k, from: old, to: v }); } }
-    if (Object.keys(patch).length) { store.patchCells(cur, patch); store.appendHistory(cur, hist); toast(`${Object.keys(patch).length}コマ塗りつぶし`); } setRange(sel, { k: box.rows[tgt.r1] + '|' + tgt.d1, f: 'e' }); };
+    if (Object.keys(patch).length && !blocked1226(cur)) { store.patchCells(cur, patch); store.appendHistory(cur, hist); toast(`${Object.keys(patch).length}コマ塗りつぶし`); } setRange(sel, { k: box.rows[tgt.r1] + '|' + tgt.d1, f: 'e' }); };
   const cancel = () => { tgt = null; up(); }; document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', cancel); }
 function startEdit(td, initial) {
   closeConnPop(); if (sheets[cur]?.phase === 'fixed') { toast(FIXED_RO); return; }
@@ -2694,7 +2705,7 @@ function cellErr(ed, msg) {
   ed.inp.addEventListener('input', clearCellErr, { once: true });
 }
 const isPhone = () => matchMedia('(max-width:600px)').matches;
-setTimeout(() => { /* 画面は小さいのに表示幅が広い＝Safari の「デスクトップ用Webサイトを表示」が入っている */ try { if (Math.min(screen.width, screen.height) <= 500 && innerWidth > 700 && !localStorage.getItem('casa-dt-hint')) { const b = document.createElement('div'); b.className = 'dthint'; b.innerHTML = '<b>スマホなのにパソコン用の表示になっています。</b> Safari の左上「ぁあ」→「デスクトップ用Webサイトを表示」をオフにしてください（LINE から開いた場合は、右上の「…」→ Safari で開く）。<button type="button">閉じる</button>'; b.querySelector('button').onclick = () => { b.remove(); try { localStorage.setItem('casa-dt-hint', '1'); } catch (e) {} }; document.body.appendChild(b); } } catch (e) {} }, 1500);
+setTimeout(() => { /* 画面は小さいのに表示幅が広い＝Safari の「デスクトップ用Webサイトを表示」が入っている */ try { if (Math.min(screen.width, screen.height) <= 500 && innerWidth > 700 && !matchMedia('(orientation: landscape)').matches && !localStorage.getItem('casa-dt-hint')) { const b = document.createElement('div'); b.className = 'dthint'; b.innerHTML = '<b>スマホなのにパソコン用の表示になっています。</b> Safari の左上「ぁあ」→「デスクトップ用Webサイトを表示」をオフにしてください（LINE から開いた場合は、右上の「…」→ Safari で開く）。<button type="button">閉じる</button>'; b.querySelector('button').onclick = () => { b.remove(); try { localStorage.setItem('casa-dt-hint', '1'); } catch (e) {} }; document.body.appendChild(b); } } catch (e) {} }, 1500);
 const isTouch = () => matchMedia('(pointer:coarse)').matches;
 function showKbar() { if (!isTouch()) return; let b = $('#kbar'); if (!b) { b = document.createElement('div'); b.id = 'kbar'; b.className = 'kbar'; b.innerHTML = '<button data-kb="prev" aria-label="前の項目へ">前へ</button><button data-kb="next" aria-label="次の項目へ">次へ</button><span class="kbsp"></span><button data-kb="done" class="kbdone">完了</button>'; document.body.appendChild(b);
   b.addEventListener('pointerdown', e => e.preventDefault()); b.onclick = e => { const k = e.target.closest('[data-kb]')?.dataset.kb; if (!k || !editing) return; if (k === 'prev') finishEdit(true, [0, -1]); else if (k === 'next') finishEdit(true, [0, 1]); else finishEdit(true); };
@@ -2717,7 +2728,7 @@ function openDayView(d0, fromEl) {
     const lack = heads.map((h, i) => (tg[i] ? Math.max(tg[i] - h, 0) : 0)); const lackPH = lack.reduce((a, b) => a + b, 0) / 2;
     const bands = []; lack.forEach((v, i) => { const t = vf + i / 2; const b = bands[bands.length - 1]; if (v > 0) { if (b && b.end === t && b.n === v) b.end = t + .5; else bands.push({ s: t, end: t + .5, n: v }); } });
     const cost = rows.reduce((a, r) => a + shiftCost(r.c, r.st, settings), 0);
-    let ticks = ''; for (let t = vf; t <= vt; t += .5) ticks += t % 1 ? `<i style="left:${pos(t)}"></i>` : `<span style="left:${pos(t)}">${t}</span>`; /* 数字は1時間ごと・30分は小さい目盛り */
+    let ticks = ''; for (let t = vf; t <= vt; t += .5) ticks += t % 1 ? `<i style="left:${pos(t)}"></i>` : `<span${t % 2 ? ' class="odd"' : ''} style="left:${pos(t)}">${t}</span>`; /* 数字は1時間ごと・30分は小さい目盛り */
     ov.setAttribute('aria-label', `${date.getMonth() + 1}月${date.getDate()}日のタイムライン`);
     ov.innerHTML = `<div class="dv-head"><button class="dv-back" aria-label="表に戻る"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>表</button>
       <div class="dv-title"><b>${date.getMonth() + 1}月${date.getDate()}日</b><span>${WD[date.getDay()]}曜${isHoliday(date) ? '・祝日' : '日'}</span></div>
@@ -2798,7 +2809,7 @@ function showTip(td) { clearTimeout(tipT); let t = document.querySelector('.cell
 function hideTip() { clearTimeout(tipT); const t = document.querySelector('.celltip'); if (t) t.remove(); }
 function clearCellErr() { const t = document.querySelector('.cellerr'); if (t) t.remove(); }
 function finishEdit(save, move) { setTimeout(() => { if (!editing) { hideKbar(); showRoleBar(); } }, 0);
-  const ed = editing; if (!ed) return; editing = null; clearCellErr(); ed.td.parentNode && ed.td.parentNode.querySelectorAll('.pair').forEach(x => x.classList.remove('pair'));
+  const ed = editing; if (!ed) return; editing = null; if (ed.sheet !== cur) { clearCellErr(); return; } /* 表が替わった後の打ちかけは、別の表に入れない */ clearCellErr(); ed.td.parentNode && ed.td.parentNode.querySelectorAll('.pair').forEach(x => x.classList.remove('pair'));
   const { k, f, inp } = ed; const val = inp.value;
   if (save && val.trim() !== ed.orig) {
     const p = parseEntry(val, f, true);
@@ -2840,9 +2851,11 @@ function openWhoPop(k) { /* 表のマス（PC・スマホの表）から: 名前
   if (!matchMedia('(pointer:coarse)').matches) q.focus();
   p.querySelectorAll('.wp-list button').forEach(b => b.onclick = () => { const err = moveShiftTo(k, b.dataset.sid); shut(); if (err) toast(err, true); else { const td2 = tdAt(b.dataset.sid + '|' + d, 's'); if (td2) { revealCell(td2); selectCell(b.dataset.sid + '|' + d, 's', true); } } });
 }
+const blocked1226 = id => !canW() || !sheets[id] || sheets[id].phase === 'fixed'; /* 保存の入口が断る表。先に確かめて、にせの履歴・お知らせを出さない */
 function commit(k, v) {
   const sh = sheets[cur]; presLastEdit = Date.now(); const old = sh.cells[k] || null; v = norm(v);
   if (sameCell(old, v)) { render(); return; }
+  if (blocked1226(cur)) { store.patchCells(cur, {}); return; }
   if (sh.phase === 'fixed' && sh.published) schedulePublishMeta();
   justK = v ? k : null; store.patchCells(cur, { [k]: v }); justK = null;
   store.appendHistory(cur, [{ t: Date.now(), who: myId, k, from: old, to: v }]);
@@ -2860,6 +2873,7 @@ document.addEventListener('paste', e => {
   const trs = [...wrap.querySelectorAll('tbody tr[data-sid]')]; const [sid0, day0] = focus.dataset.k.split('|'); const ri = trs.findIndex(r => r.dataset.sid === sid0);
   const patch = {}, hist = []; const sh = sheets[cur];
   rows.forEach((line, dr) => { const tr = trs[ri + dr]; if (!tr) return; line.split('\t').forEach((cell, dc) => { const day = +day0 + dc; if (day >= sh.days) return; const k = tr.dataset.sid + '|' + day; const old = sh.cells[k] || null; const p = parseEntry(cell, 's', true); if (p.err) return; let nv; if (p.v && p.v.off) nv = { s: null, e: null, off: true }; else { if (p.v.e === undefined) return; const vv = validate(p.v); if (vv.err) return; nv = vv.v; if (nv && old) { if (old.ld) nv.ld = true; if (old.cl != null) nv.cl = old.cl; } } if (!sameCell(old, nv)) { patch[k] = nv; hist.push({ t: Date.now(), who: myId, k, from: old, to: nv }); } }); });
+  if (Object.keys(patch).length && blocked1226(cur)) { store.patchCells(cur, {}); return; }
   if (Object.keys(patch).length) { store.patchCells(cur, patch); store.appendHistory(cur, hist); toast(`${Object.keys(patch).length}コマ貼り付け`); }
 });
 function ganttDown(e, td, sh) {
@@ -3341,7 +3355,7 @@ function renderTargets() {
   const names = tg.patterns.map((p, i) => patName(p, i));
   const sumRow = (label, f, neg) => `<tr><td>${label}</td>${calcs.map(c => `<td class="n calc ${neg && c[f] < 0 ? 'neg' : ''}">${yen(c[f])}</td>`).join('')}<td class="n calc ${neg && sum(f) < 0 ? 'neg' : ''}"><b>${yen(sum(f))}</b></td></tr>`;
   const dayRow = (label, f, neg) => `<tr><td>${label}</td>${calcs.map(c => `<td class="n calc ${neg && c[f] < 0 ? 'neg' : ''}">${yen(c[f])}</td>`).join('')}<td></td></tr>`;
-  h += `<div class="card"><h3>月次サマリー</h3><div style="overflow-x:auto"><table><thead><tr><th>項目</th>${names.map(n => `<th class="n">${esc(n)}</th>`).join('')}<th class="n">合計</th></tr></thead><tbody>
+  h += `<div class="card"><h3>月次サマリー</h3><div style="overflow-x:auto"><table class="msum"><thead><tr><th>項目</th>${names.map(n => `<th class="n">${esc(n)}</th>`).join('')}<th class="n">合計</th></tr></thead><tbody>
   ${sumRow('月次レーキ（総額）', 'rakeMonth')}${sumRow('月次ボーナス', 'bonusMonth')}${sumRow('月次レーキ（ボーナス差引後）', 'netMonth')}${sumRow('月次人件費（交通費込み）', 'laborMonth')}${sumRow('月次粗利', 'profitMonth', true)}
   <tr><td>営業日数/月（採用値）</td>${calcs.map(c => `<td class="n calc">${c.days.used}</td>`).join('')}<td class="n calc">${Math.round(calcs.reduce((a, c) => a + c.days.used, 0) * 10) / 10}</td></tr></tbody></table></div>
   <h3>日次サマリー（1日あたり）</h3><div style="overflow-x:auto"><table><thead><tr><th>項目</th>${names.map(n => `<th class="n">${esc(n)}</th>`).join('')}<th></th></tr></thead><tbody>
@@ -3547,7 +3561,8 @@ function renderImport() {
     if (!lines.length) return;
     const head = lines[0].match(/【(.+?)\s*希望】\s*(.+)$/); if (!head) return toast('1行目は「【10月後半 希望】名前」の形にしてください', true);
     const label = head[1].trim(), name = head[2].trim();
-    const target = wishSheets().map(id => sheets[id]).find(s => lbl(s) === label) || wishSheets().map(id => sheets[id]).find(s => s.label === label) || sh;
+    const target = wishSheets().map(id => sheets[id]).find(s => lbl(s) === label) || wishSheets().map(id => sheets[id]).find(s => s.label === label) || null;
+    if (!target) return toast(`「${label}」の希望の表がありません`, true);
     const st = activeStaff().find(s => s.name === name); if (!st) return toast(`スタッフ「${name}」が見つかりません`, true);
     const patch = {}, hist = [];
     for (const line of lines.slice(1)) {
@@ -3581,6 +3596,7 @@ function undoRedo(redo) {
   if (!canW() || editing) return false; const src = redo ? redoSt : undoSt, dst = redo ? undoSt : redoSt; const op = src.pop(); if (!op) { toast(redo ? 'やり直す操作はありません' : '取り消す操作はありません'); return true; }
   if (!sheets[op.id]) return true; if (cur !== op.id) { cur = op.id; }
   const patch = {}, hist = []; for (const it of op.items) { const to = redo ? it.to : it.from; patch[it.k] = to ?? null; hist.push({ t: Date.now(), who: myId, k: it.k, from: redo ? it.from : it.to, to: to ?? null }); }
+  if (blocked1226(op.id)) { src.push(op); store.patchCells(op.id, {}); return true; }
   undoing = true; try { store.patchCells(op.id, patch); store.appendHistory(op.id, hist); } finally { undoing = false; }
   dst.push(op); toast((redo ? 'やり直し: ' : '取り消し: ') + op.items.length + 'コマ'); return true; }
 document.addEventListener('keydown', e => { if (!(e.metaKey || e.ctrlKey) || !/^[zy]$/i.test(e.key) || e.altKey) return; if (editing || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return; if (view !== 'grid') return; if (undoRedo(e.shiftKey || e.key.toLowerCase() === 'y')) e.preventDefault(); }); /* ⌘Z 戻す / ⌘Shift+Z・⌘Y やり直し */
@@ -4028,7 +4044,7 @@ async function renderHistory() {
   if (userApi && ids.length) { try { const need = ids.filter(i => !profileCache[i]); if (need.length) { const ps = await userApi.profiles(need); Object.assign(profileCache, ps || {}); } } catch {} }
   const whoName = w => w === 'seed' ? 'スプシ取込' : w === 'local' ? 'この端末' : (profileCache[w]?.name || '誰か');
   const ct = c => !c ? '空' : c.off ? '休' : cellTxt(c);
-  body.innerHTML = `<div class="hint">${esc(lbl(sh))} ${sh.phase === 'wish' ? '希望' : '確定'}の最近の変更。「戻す」で変更前に戻します。</div><div class="hist">` +
+  body.innerHTML = `<div class="hint">${esc(lbl(sh))} ${PH_LABEL[sh.phase] || ''}の最近の変更。「戻す」で変更前に戻します。</div><div class="hist">` +
     (histItems.length ? histItems.map((h, i) => { const [sid, day] = h.k.split('|'); const d = dateOf(sh, +day);
       return `<div class="it"><span class="t">${new Date(h.t).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span><span class="k"><b>${esc(names[sid] || sid)}</b> ${md(d)}　<code>${ct(h.from)}</code> → <code>${ct(h.to)}</code> <span class="hint">${esc(whoName(h.who))}</span></span>${canW() ? `<button class="btn small" data-i="${i}">戻す</button>` : ''}</div>`; }).join('') : '<div class="hint">まだ変更はありません。</div>') + '</div>';
   body.querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { const h = histItems[+b.dataset.i]; commit(h.k, h.from); toast('戻しました'); });
@@ -4067,7 +4083,7 @@ function renderSettings() {
   $('#setSave').onclick = () => { const s = settingsOf(); /* 保存の瞬間の config に書く */ s.viewFrom = +$('#setViewFrom').value || OPEN; s.viewTo = +$('#setViewTo').value || VIEW_END; s.viewRanges = vrs.map(p => { let a = Math.max(OPEN, Math.min(CLOSE - 1, Math.floor(+p.from || OPEN))), b = Math.ceil(+p.to || VIEW_END); b = Math.max(a + 1, Math.min(CLOSE, b)); return { from: a, to: b, days: p.days.map(Boolean) }; }); s.lateFrom = +$('#setLate').value || 22; s.budget = +$('#setBudget').value || 0; s.breakOver = 0; s.breakMin = 0 || 0; s.maxConsec = +$('#setConsec').value || 0; s.minRest = +$('#setRest').value || 0; s.portalUrl = $('#setPortal').value.trim(); s.extraHolidays = $('#setHol').value.trim(); s.notify = readNotify(); store.saveConfig(config).then(() => { toast('保存しました'); render(); }); };
   $('#setDelSheet').onclick = e => { if (!cur) return; const sh = sheets[cur]; popover(e.currentTarget, `<b>${esc(lbl(sh))} ${sh.phase === 'wish' ? '希望' : '確定'} を削除しますか？</b><div class="hint">${Object.keys(sh.cells).length}コマの入力が消えます。元に戻せません。</div><div class="row"><button class="btn small danger" id="delYes">削除する</button></div>`, pop => { $('#delYes', pop).onclick = async () => { await store.deleteSheet(cur); cur = null; pop.remove(); openDrawer(''); render(); toast('削除しました'); }; }); };
   body.querySelectorAll('[data-sn]').forEach(inp => inp.onchange = () => { const list = stores.map(x => ({ ...x })); list[+inp.dataset.sn].name = inp.value.trim() || list[+inp.dataset.sn].name; store.saveStores(list).then(() => { toast('店舗名を保存'); renderStoreSel(); }); });
-  $('#addStore').onclick = async () => { const name = $('#newStore').value.trim(); if (!name) return; const id = 'st' + uid(); const list = [...stores.map(x => ({ ...x })), { id, name }]; await store.saveStores(list); toast(`${name} を追加しました。右上で切り替えられます`); renderSettings(); };
+  $('#addStore').onclick = async e => { const name = $('#newStore').value.trim(); if (!name) return; if (stores.some(x => x.name === name)) return toast(`「${name}」はもうあります`, true); e.currentTarget.disabled = true; const id = 'st' + uid(); const list = [...stores.map(x => ({ ...x })), { id, name }]; await store.saveStores(list); toast(`${name} を追加しました。右上で切り替えられます`); renderSettings(); };
   if (!canW()) body.querySelectorAll('input,textarea,button').forEach(el => el.disabled = true);
 }
 
