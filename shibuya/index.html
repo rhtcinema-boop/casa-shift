@@ -304,7 +304,7 @@ function errCard(e, again, toHome) { app.innerHTML = `<div class="card"><div cla
 function login(msg) {
   if (!S.init) { app.innerHTML = '<div class="card hint">読み込み中…</div>'; needInit().then(() => login(msg)).catch(e => { errCard(e, () => login(msg)); }); return; }
   $('#bar').hidden = true; $('#logout').hidden = true; $('#who').textContent = ''; $('#who').hidden = true; setBack(null); app.classList.remove('home');
-  if ($('#storeSw')) { const c = (S.init.stores || []).find(x => x.current); $('#htitle').textContent = 'casa' + (c ? c.name : '') + ' シフト'; }
+  { const c = (S.init.stores || []).find(x => x.current); if (c || $('#storeSw')) $('#htitle').textContent = 'casa' + (c ? c.name : '') + ' シフト'; } /* どの店のページか、ログインの前から分かるように */
   const last = store.get('name') || '';
   app.innerHTML = `<h1>ログイン</h1><div class="card">
     <label>名前<select id="nm"><option value="">選んでください</option>${S.init.names.map(n => `<option ${n === last ? 'selected' : ''}>${esc(n)}</option>`).join('')}<option value="__new">一覧にない（新規登録）</option></select></label>
